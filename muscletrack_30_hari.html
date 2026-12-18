@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101712">
+<title>MuscleTrack — Latihan 30 Hari</title>
+<style>
+:root{--bg:#0d120f;--panel:#151e18;--panel2:#1b2820;--line:#29382e;--text:#edf5ee;--muted:#a3b3a6;--green:#8be0a1;--green2:#245d37;--orange:#f3bd73;--red:#f28b82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#1c3324 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:22px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-weight:850;letter-spacing:.4px;font-size:20px}.brand span{color:var(--green)}.pill{border:1px solid var(--line);color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12px}
+h1{font-size:clamp(27px,6vw,40px);line-height:1.1;margin:12px 0}.sub{color:var(--muted);max-width:650px;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat,.card{background:linear-gradient(145deg,var(--panel),#121a15);border:1px solid var(--line);border-radius:18px;padding:16px}.stat small{color:var(--muted);display:block}.stat strong{font-size:24px;display:block;margin-top:4px}.bar{height:9px;background:#27342b;border-radius:20px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--green);transition:.2s}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px;margin-bottom:8px}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:650;cursor:pointer;white-space:nowrap}.tab.active,button.primary{background:var(--green);color:#102016;border-color:var(--green)}
+section{display:none}section.active{display:block}.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:12px 0}.section-title h2{margin:0;font-size:22px}.muted{color:var(--muted)}.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:14px 0}.day{padding:10px 4px;border:1px solid var(--line);background:var(--panel);border-radius:11px;text-align:center;cursor:pointer;min-height:61px}.day b{display:block;font-size:14px}.day small{font-size:10px;color:var(--muted)}.day.done{border-color:#4b9860;background:#173322}.day.selected{outline:2px solid var(--green)}
+.exercise{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.check{width:22px;height:22px;accent-color:var(--green);flex-shrink:0;margin-top:3px}.exercise b{display:block}.exercise small{display:block;color:var(--muted);margin-top:3px}.tag{font-size:11px;color:var(--green);border:1px solid #31583b;padding:2px 7px;border-radius:99px;display:inline-block;margin-top:5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{font-size:13px}.notice{background:#1c2a20;border:1px solid #35563d;padding:12px 14px;border-radius:13px;color:#d6ead9;margin:14px 0}
+.meal{padding:12px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.meal b{display:block}.meal p{margin:4px 0;color:var(--muted)}
+input[type=number],input[type=text]{background:#0f1712;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;width:100%;margin-top:5px}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{font-size:13px;color:var(--muted)}
+footer{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:560px){.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}.daygrid{grid-template-columns:repeat(5,1fr)}.wrap{padding:17px 13px 45px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">MUSCLE<span>TRACK</span></div><div class="pill">PROGRAM 30 HARI</div></div>
+  <h1>Bangun otot,<br><span style="color:var(--green)">satu sesi demi satu sesi.</span></h1>
+  <p class="sub">Checklist latihan dumbbell pemula, kalender 30 hari, dan panduan makan hemat. Progres tersimpan otomatis di perangkat ini.</p>
+  <div class="stats">
+    <div class="stat"><small>Hari selesai</small><strong id="daysDone">0/30</strong></div>
+    <div class="stat"><small>Latihan selesai</small><strong id="sessionsDone">0</strong></div>
+    <div class="stat"><small>Progres program</small><strong id="percent">0%</strong></div>
+  </div>
+  <div class="bar"><i id="progress"></i></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="plan">Kalender</button>
+    <button class="tab" data-tab="nutrition">Nutrisi</button>
+    <button class="tab" data-tab="guide">Panduan</button>
+  </div>
+
+  <section id="plan" class="active">
+    <div class="section-title"><div><h2>Kalender latihan</h2><div class="muted" style="font-size:13px">Pilih hari untuk melihat checklist.</div></div><div class="pill" id="dayLabel">Hari 1</div></div>
+    <div class="daygrid" id="calendar"></div>
+    <div class="card">
+      <div class="section-title"><div><h2 id="workoutTitle">Latihan A</h2><div class="muted" id="workoutMeta">Dada, bahu, dan lengan · ±20 menit</div></div><span class="tag" id="dayType">LATIHAN</span></div>
+      <div id="exerciseList"></div>
+      <div class="notice" id="dayNote">Selesaikan pemanasan 5 menit dan pendinginan 5 menit.</div>
+      <div class="actions">
+        <button class="primary" id="completeBtn">Tandai hari selesai</button>
+        <button id="clearBtn">Reset checklist hari</button>
+      </div>
+    </div>
+    <p class="muted" style="font-size:12px">Hari istirahat tetap bagian dari program. Tidak perlu mencentang latihan pada hari pemulihan.</p>
+  </section>
+
+  <section id="nutrition">
+    <div class="section-title"><div><h2>Target nutrisi harian</h2><div class="muted" style="font-size:13px">Estimasi awal, sesuaikan dengan respons berat badan.</div></div></div>
+    <div class="stats">
+      <div class="stat"><small>Kalori</small><strong>2.350</strong><small>kkal/hari</small></div>
+      <div class="stat"><small>Protein</small><strong>120 g</strong><small>per hari</small></div>
+      <div class="stat"><small>Karbohidrat</small><strong>330 g</strong><small>per hari</small></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Menu hemat 7 hari</h2>
+      <p class="muted" style="font-size:13px">Porsi dan harga perlu disesuaikan dengan harga pasar setempat. Anggaran Rp20.000/hari mungkin belum cukup untuk mencapai 120 g protein setiap hari.</p>
+      <div id="menus"></div>
+    </div>
+    <div class="notice">Prioritaskan protein dari telur, tempe, tahu, ayam, dan ikan lokal. Tidak wajib membeli whey protein atau suplemen.</div>
+  </section>
+
+  <section id="guide">
+    <div class="section-title"><div><h2>Panduan pemula</h2><div class="muted" style="font-size:13px">Pengaturan dan keselamatan latihan.</div></div></div>
+    <div class="card">
+      <h3 style="margin-top:0">Peralatan awal</h3>
+      <p>Dengan anggaran di bawah Rp100.000, cari satu pasang dumbbell fixed ringan bila ada penawaran yang layak. Periksa apakah berat tertulis adalah per buah atau total. Jangan membeli hanya karena harga murah; cek pegangan, sambungan, dan ulasan.</p>
+      <p><b>Alternatif:</b> mulai dengan latihan berat badan seperti push-up versi dinding/meja, squat, dan gerakan tanpa beban sampai bisa membeli alat yang aman.</p>
+      <h3>Aturan latihan</h3>
+      <ul>
+        <li>Pemanasan 5 menit, latihan sekitar 20 menit, pendinginan 5 menit.</li>
+        <li>Mulai 2 set; istirahat 60–120 detik.</li>
+        <li>Pilih beban yang bisa dikontrol dan sisakan sekitar 2–3 repetisi.</li>
+        <li>Hentikan jika muncul nyeri tajam, pusing, atau sesak yang tidak biasa.</li>
+        <li>Tidur 7–9 jam dan beri otot waktu pulih.</li>
+      </ul>
+      <h3>Catatan perkembangan</h3>
+      <div class="fields">
+        <div class="field"><label>Berat badan (kg)<input id="weight" type="number" step=".1" placeholder="67"></label></div>
+        <div class="field"><label>Lingkar lengan (cm)<input id="arm" type="number" step=".1" placeholder="Opsional"></label></div>
+        <div class="field"><label>Lingkar dada (cm)<input id="chest" type="number" step=".1" placeholder="Opsional"></label></div>
+        <div class="field"><label>Lingkar pinggang (cm)<input id="waist" type="number" step=".1" placeholder="Opsional"></label></div>
+      </div>
+      <div class="actions"><button class="primary" id="saveMetrics">Simpan pengukuran</button></div>
+      <p class="muted" id="metricStatus" style="font-size:12px"></p>
+    </div>
+  </section>
+  <footer>MuscleTrack · Data disimpan lokal di browser perangkat ini. Ekspor/cadangkan data sebelum membersihkan data browser.</footer>
+</div>
+<script>
+const workouts={
+ A:[
+  ["Push-up / push-up meja","Dada dan trisep · 8–12 repetisi","2–3 set"],
+  ["Dumbbell floor press","Dada · 10–12 repetisi","2–3 set"],
+  ["Biceps curl","Bisep · 10–12 repetisi","2–3 set"],
+  ["Lateral raise","Bahu samping · 10–12 repetisi","2 set"]
+ ],
+ B:[
+  ["Dumbbell row","Punggung · 10 repetisi per sisi","2–3 set"],
+  ["Goblet squat","Paha dan bokong · 10–12 repetisi","2–3 set"],
+  ["Romanian deadlift","Paha belakang dan bokong · 10–12 repetisi","2 set"],
+  ["Overhead triceps extension","Trisep · 10–12 repetisi","2 set"]
+ ]
+};
+const schedule=["A","REST","B","REST","A","REST","REST","B","REST","A","REST","B","REST","REST","A","REST","B","REST","A","REST","REST","B","REST","A","REST","B","REST","REST","A","B"];
+const menus=[
+["Hari 1","Pagi: nasi + 2 telur. Siang: nasi + tempe + sayur. Sore: pisang. Malam: nasi + tahu + tempe."],
+["Hari 2","Pagi: nasi + telur. Siang: nasi + ayam porsi kecil + sayur. Sore: pisang. Malam: nasi + tempe + tahu."],
+["Hari 3","Pagi: nasi + 2 telur. Siang: nasi + tempe + sayur. Sore: kacang tanah secukupnya. Malam: nasi + tahu + telur."],
+["Hari 4","Pagi: nasi + telur. Siang: nasi + ikan pindang + sayur. Sore: pisang. Malam: nasi + tempe + tahu."],
+["Hari 5","Pagi: nasi + 2 telur. Siang: nasi + tempe + tahu. Sore: pisang. Malam: nasi + tempe + sayur."],
+["Hari 6","Pagi: nasi + telur. Siang: nasi + ayam + tempe. Sore: pisang. Malam: nasi + telur + sayur."],
+["Hari 7","Pagi: nasi + 2 telur. Siang: nasi + ikan lokal + sayur. Sore: kacang. Malam: nasi + tahu + tempe."]
+];
+let state=JSON.parse(localStorage.getItem("muscletrack_v1")||'{"done":{},"selected":1,"metrics":{}}');
+let selected=state.selected||1;
+function save(){state.selected=selected;localStorage.setItem("muscletrack_v1",JSON.stringify(state));renderStats()}
+function dayDone(d){return !!state.done[d]?.complete}
+function renderStats(){let completed=Object.keys(state.done).filter(k=>state.done[k].complete).length;let pct=Math.round(completed/30*100);document.getElementById("daysDone").textContent=completed+"/30";document.getElementById("sessionsDone").textContent=Object.keys(state.done).filter(k=>state.done[k].complete&&schedule[+k-1]!=="REST").length;document.getElementById("percent").textContent=pct+"%";document.getElementById("progress").style.width=pct+"%"}
+function renderCalendar(){let el=document.getElementById("calendar");el.innerHTML="";schedule.forEach((t,i)=>{let d=i+1,b=document.createElement("button");b.className="day"+(selected===d?" selected":"")+(dayDone(d)?" done":"");b.innerHTML=`<b>${d}</b><small>${t==="REST"?"Istirahat":t}</small>`;b.onclick=()=>{selected=d;save();renderCalendar();renderDay()};el.appendChild(b)})}
+function renderDay(){let t=schedule[selected-1],rest=t==="REST";document.getElementById("dayLabel").textContent="Hari "+selected;document.getElementById("workoutTitle").textContent=rest?"Hari pemulihan":"Latihan "+t;document.getElementById("workoutMeta").textContent=rest?"Pemulihan membantu otot beradaptasi.":"Sesi sekitar 30 menit termasuk pemanasan dan pendinginan.";document.getElementById("dayType").textContent=rest?"ISTIRAHAT":"LATIHAN";document.getElementById("dayNote").textContent=rest?"Jalan santai atau peregangan ringan boleh dilakukan. Tidak perlu mengejar latihan yang terlewat.":"Pemanasan 5 menit, latihan sekitar 20 menit, pendinginan 5 menit. Mulai 2 set dan tingkatkan hanya jika teknik baik.";let list=document.getElementById("exerciseList");list.innerHTML="";if(rest){list.innerHTML='<p class="muted">Hari ini tidak ada latihan beban terjadwal. Tidur cukup, makan teratur, dan pulihkan tubuh.</p>';document.getElementById("completeBtn").textContent="Tandai pemulihan selesai"}else{(workouts[t]||[]).forEach((ex,i)=>{let row=document.createElement("label");row.className="exercise";let checked=!!state.done[selected]?.items?.[i];row.innerHTML=`<input class="check" type="checkbox" ${checked?"checked":""}><span><b>${ex[0]}</b><small>${ex[1]}</small><span class="tag">${ex[2]}</span></span>`;row.querySelector("input").onchange=e=>{state.done[selected]=state.done[selected]||{items:{},complete:false};state.done[selected].items[i]=e.target.checked;state.done[selected].complete=Object.values(state.done[selected].items).filter(Boolean).length===(workouts[t]||[]).length;save();renderCalendar();document.getElementById("completeBtn").textContent=state.done[selected].complete?"Hari selesai ✓":"Tandai hari selesai"};list.appendChild(row)})}document.getElementById("completeBtn").textContent=dayDone(selected)?"Hari selesai ✓":(rest?"Tandai pemulihan selesai":"Tandai hari selesai")}
+document.getElementById("completeBtn").onclick=()=>{state.done[selected]=state.done[selected]||{items:{},complete:false};state.done[selected].complete=true;if(schedule[selected-1]!=="REST"){workouts[schedule[selected-1]].forEach((_,i)=>state.done[selected].items[i]=true)}save();renderCalendar();renderDay()};
+document.getElementById("clearBtn").onclick=()=>{delete state.done[selected];save();renderCalendar();renderDay()};
+document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll("section").forEach(x=>x.classList.toggle("active",x.id===btn.dataset.tab))});
+document.getElementById("menus").innerHTML=menus.map(m=>`<div class="meal"><b>${m[0]}</b><p>${m[1]}</p></div>`).join("");
+["weight","arm","chest","waist"].forEach(k=>{document.getElementById(k).value=state.metrics?.[k]||""});
+document.getElementById("saveMetrics").onclick=()=>{state.metrics={};["weight","arm","chest","waist"].forEach(k=>state.metrics[k]=document.getElementById(k).value);save();document.getElementById("metricStatus").textContent="Pengukuran tersimpan di perangkat ini."};
+renderStats();renderCalendar();renderDay();
+</script>
+</body></html>
